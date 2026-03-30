@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI ROI Calculator — How Much Is Manual Work Costing You?</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50: '#f0fdf4', 100: '#dcfce7', 500: '#22c55e', 600: '#16a34a', 700: '#15803d', 900: '#14532d' },
+            dark: { 800: '#1e293b', 900: '#0f172a', 950: '#020617' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background: #020617; }
+    .gradient-text { background: linear-gradient(135deg, #22c55e, #3b82f6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .card { background: rgba(30, 41, 59, 0.6); border: 1px solid rgba(34, 197, 94, 0.15); backdrop-filter: blur(12px); }
+    .card-glow { box-shadow: 0 0 40px rgba(34, 197, 94, 0.08); }
+    .slider::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; background: #22c55e; border-radius: 50%; cursor: pointer; box-shadow: 0 0 10px rgba(34, 197, 94, 0.5); }
+    .slider::-webkit-slider-runnable-track { background: rgba(34, 197, 94, 0.2); border-radius: 4px; height: 6px; }
+    .result-bar { transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-up { animation: fadeUp 0.5s ease forwards; }
+    .pulse-green { animation: pulseGreen 2s infinite; }
+    @keyframes pulseGreen { 0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.4); } 50% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); } }
+  </style>
+</head>
+<body class="min-h-screen text-white font-sans">
+
+  <!-- Header -->
+  <div class="max-w-4xl mx-auto px-4 pt-16 pb-8 text-center">
+    <div class="inline-flex items-center gap-2 bg-brand-900/50 border border-brand-500/30 rounded-full px-4 py-1.5 text-brand-500 text-sm font-medium mb-6">
+      <span class="w-2 h-2 bg-brand-500 rounded-full pulse-green inline-block"></span>
+      Free ROI Analysis
+    </div>
+    <h1 class="text-4xl md:text-6xl font-black mb-4">
+      How Much Is <span class="gradient-text">Manual Work</span><br>Costing You?
+    </h1>
+    <p class="text-slate-400 text-lg md:text-xl max-w-2xl mx-auto">
+      Calculate your real cost of repetitive tasks — and see exactly how much AI automation saves you per year.
+    </p>
+  </div>
+
+  <!-- Calculator -->
+  <div class="max-w-4xl mx-auto px-4 pb-16">
+
+    <!-- Input Section -->
+    <div class="card card-glow rounded-2xl p-8 mb-6 fade-up">
+      <h2 class="text-xl font-bold mb-6 text-white">📊 Your Current Situation</h2>
+
+      <div class="grid md:grid-cols-2 gap-8">
+
+        <!-- Hourly Rate -->
+        <div>
+          <label class="block text-slate-300 text-sm font-medium mb-2">
+            Your Hourly Rate / Value
+            <span class="text-slate-500 font-normal ml-1">(€ or $)</span>
+          </label>
+          <div class="flex items-center gap-3">
+            <input type="range" id="hourlyRate" class="slider flex-1" min="20" max="300" step="5" value="75" oninput="update()" />
+            <div class="text-brand-500 font-bold text-xl w-20 text-right" id="hourlyRateVal">€75</div>
+          </div>
+          <div class="flex justify-between text-xs text-slate-600 mt-1"><span>€20</span><span>€300/hr</span></div>
+        </div>
+
+        <!-- Team Size -->
+        <div>
+          <label class="block text-slate-300 text-sm font-medium mb-2">
+            Team Size Affected
+          </label>
+          <div class="flex items-center gap-3">
+            <input type="range" id="teamSize" class="slider flex-1" min="1" max="50" step="1" value="3" oninput="update()" />
+            <div class="text-brand-500 font-bold text-xl w-20 text-right" id="teamSizeVal">3 people</div>
+          </div>
+          <div class="flex justify-between text-xs text-slate-600 mt-1"><span>1</span><span>50 people</span></div>
+        </div>
+
+        <!-- Hours per week on manual tasks -->
+        <div>
+          <label class="block text-slate-300 text-sm font-medium mb-2">
+            Hours/Week on Repetitive Tasks
+            <span class="text-slate-500 font-normal ml-1">(per person)</span>
+          </label>
+          <div class="flex items-center gap-3">
+            <input type="range" id="hoursWeek" class="slider flex-1" min="1" max="40" step="1" value="10" oninput="update()" />
+            <div class="text-brand-500 font-bold text-xl w-20 text-right" id="hoursWeekVal">10 hrs</div>
+          </div>
+          <div class="flex justify-between text-xs text-slate-600 mt-1"><span>1 hr</span><span>40 hrs/week</span></div>
+        </div>
+
+        <!-- AI Automation % -->
+        <div>
+          <label class="block text-slate-300 text-sm font-medium mb-2">
+            Estimated Automation Coverage
+          </label>
+          <div class="flex items-center gap-3">
+            <input type="range" id="autoPercent" class="slider flex-1" min="20" max="90" step="5" value="60" oninput="update()" />
+            <div class="text-brand-500 font-bold text-xl w-20 text-right" id="autoPercentVal">60%</div>
+          </div>
+          <div class="flex justify-between text-xs text-slate-600 mt-1"><span>20%</span><span>90% automated</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Task Types (quick select) -->
+    <div class="card rounded-2xl p-6 mb-6 fade-up">
+      <h2 class="text-lg font-bold mb-4 text-white">🎯 What Tasks Are You Automating?</h2>
+      <div class="flex flex-wrap gap-2" id="taskTags">
+        <button onclick="toggleTag(this)" class="tag-btn px-3 py-1.5 rounded-full text-sm border border-slate-600 text-slate-400 hover:border-brand-500 hover:text-brand-500 transition-all" data-multiplier="1.1">📧 Email & Inbox</button>
+        <button onclick="toggleTag(this)" class="tag-btn px-3 py-1.5 rounded-full text-sm border border-slate-600 text-slate-400 hover:border-brand-500 hover:text-brand-500 transition-all" data-multiplier="1.15">📄 Document Generation</button>
+        <button onclick="toggleTag(this)" class="tag-btn px-3 py-1.5 rounded-full text-sm border border-slate-600 text-slate-400 hover:border-brand-500 hover:text-brand-500 transition-all active-tag" data-multiplier="1.2">📊 Data Entry & Reporting</button>
+        <button onclick="toggleTag(this)" class="tag-btn px-3 py-1.5 rounded-full text-sm border border-slate-600 text-slate-400 hover:border-brand-500 hover:text-brand-500 transition-all" data-multiplier="1.25">🤝 Client Onboarding</button>
+        <button onclick="toggleTag(this)" class="tag-btn px-3 py-1.5 rounded-full text-sm border border-slate-600 text-slate-400 hover:border-brand-500 hover:text-brand-500 transition-all" data-multiplier="1.3">🔍 Research & Summarizing</button>
+        <button onclick="toggleTag(this)" class="tag-btn px-3 py-1.5 rounded-full text-sm border border-slate-600 text-slate-400 hover:border-brand-500 hover:text-brand-500 transition-all" data-multiplier="1.1">📅 Scheduling & Coordination</button>
+        <button onclick="toggleTag(this)" class="tag-btn px-3 py-1.5 rounded-full text-sm border border-slate-600 text-slate-400 hover:border-brand-500 hover:text-brand-500 transition-all" data-multiplier="1.35">💬 Customer Support</button>
+        <button onclick="toggleTag(this)" class="tag-btn px-3 py-1.5 rounded-full text-sm border border-slate-600 text-slate-400 hover:border-brand-500 hover:text-brand-500 transition-all" data-multiplier="1.2">📝 Content & Copywriting</button>
+      </div>
+      <style>
+        .active-tag { border-color: #22c55e !important; color: #22c55e !important; background: rgba(34, 197, 94, 0.1); }
+      </style>
+    </div>
+
+    <!-- Results -->
+    <div class="card card-glow rounded-2xl p-8 mb-6 fade-up" id="results">
+      <h2 class="text-xl font-bold mb-6 text-white">💰 Your ROI Analysis</h2>
+
+      <!-- Big numbers -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div class="text-center p-4 bg-red-950/30 border border-red-800/30 rounded-xl">
+          <div class="text-2xl font-black text-red-400" id="costPerYear">€0</div>
+          <div class="text-xs text-slate-500 mt-1">Annual Cost of Manual Work</div>
+        </div>
+        <div class="text-center p-4 bg-brand-900/30 border border-brand-500/20 rounded-xl">
+          <div class="text-2xl font-black text-brand-500" id="savingsPerYear">€0</div>
+          <div class="text-xs text-slate-500 mt-1">Annual Savings with AI</div>
+        </div>
+        <div class="text-center p-4 bg-blue-950/30 border border-blue-800/30 rounded-xl">
+          <div class="text-2xl font-black text-blue-400" id="hoursFreed">0 hrs</div>
+          <div class="text-xs text-slate-500 mt-1">Hours Freed per Year</div>
+        </div>
+        <div class="text-center p-4 bg-purple-950/30 border border-purple-800/30 rounded-xl">
+          <div class="text-2xl font-black text-purple-400" id="roiPercent">0%</div>
+          <div class="text-xs text-slate-500 mt-1">ROI vs. Implementation Cost</div>
+        </div>
+      </div>
+
+      <!-- Breakdown bar -->
+      <div class="mb-6">
+        <div class="flex justify-between text-sm text-slate-400 mb-2">
+          <span>Cost breakdown: Manual vs. Automated</span>
+          <span id="breakdownLabel">60% automated</span>
+        </div>
+        <div class="h-4 bg-slate-800 rounded-full overflow-hidden flex">
+          <div id="autoBar" class="result-bar bg-gradient-to-r from-brand-600 to-brand-500 h-full rounded-l-full" style="width:60%"></div>
+          <div id="manualBar" class="result-bar bg-red-900/60 h-full rounded-r-full" style="width:40%"></div>
+        </div>
+        <div class="flex justify-between text-xs text-slate-600 mt-1">
+          <span class="text-brand-600">✓ Automated</span>
+          <span class="text-red-700">Still manual</span>
+        </div>
+      </div>
+
+      <!-- Monthly breakdown -->
+      <div class="bg-slate-900/50 rounded-xl p-4 border border-slate-800">
+        <div class="text-sm font-medium text-slate-300 mb-3">Monthly Breakdown</div>
+        <div class="space-y-2 text-sm">
+          <div class="flex justify-between">
+            <span class="text-slate-500">Hours spent on manual tasks/month</span>
+            <span class="text-white font-medium" id="hoursMonth">0 hrs</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Cost of those hours</span>
+            <span class="text-red-400 font-medium" id="costMonth">€0</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">With AI automation (monthly savings)</span>
+            <span class="text-brand-500 font-medium" id="saveMonth">€0</span>
+          </div>
+          <div class="flex justify-between border-t border-slate-700 pt-2">
+            <span class="text-slate-400 font-medium">Payback period for AI setup</span>
+            <span class="text-white font-bold" id="payback">< 1 month</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="card rounded-2xl p-8 text-center fade-up" style="background: linear-gradient(135deg, rgba(34,197,94,0.08), rgba(59,130,246,0.08));">
+      <div class="text-3xl mb-3">🚀</div>
+      <h3 class="text-2xl font-black mb-2">Ready to Stop Leaving Money on the Table?</h3>
+      <p class="text-slate-400 mb-6 max-w-lg mx-auto">
+        Get a free AI automation audit. I'll analyze your workflow and show you exactly what to automate first — guaranteed ROI in 30 days or it's free.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <a href="https://fabiansp77.gumroad.com/l/ai-employee-playbook" target="_blank" class="inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-500 text-white font-bold px-8 py-3.5 rounded-xl transition-all hover:scale-105 hover:shadow-lg hover:shadow-brand-500/25">
+          📘 Get the AI Employee Playbook — $29
+        </a>
+        <a href="mailto:hello@example.com" class="inline-flex items-center justify-center gap-2 border border-slate-600 hover:border-brand-500 text-slate-300 hover:text-white font-medium px-8 py-3.5 rounded-xl transition-all">
+          💬 Book Free Audit Call
+        </a>
+      </div>
+      <p class="text-xs text-slate-600 mt-4">No spam. No BS. Just automation that actually works.</p>
+    </div>
+
+    <!-- Share result -->
+    <div class="text-center mt-6">
+      <button onclick="copyResult()" class="text-slate-500 hover:text-brand-500 text-sm transition-colors" id="copyBtn">
+        📋 Copy your results to share
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="text-center pb-8 text-slate-700 text-xs">
+    Built with ❤️ by Atlas AI — The AI that hired itself.
+  </div>
+
+  <script>
+    const fmt = (n) => n >= 1000 ? '€' + (n/1000).toFixed(1) + 'k' : '€' + Math.round(n);
+    
+    function getMultiplier() {
+      let m = 1.0;
+      document.querySelectorAll('.tag-btn.active-tag').forEach(btn => {
+        m = Math.max(m, parseFloat(btn.dataset.multiplier));
+      });
+      return m;
+    }
+
+    function toggleTag(btn) {
+      btn.classList.toggle('active-tag');
+      update();
+    }
+
+    function update() {
+      const rate = parseInt(document.getElementById('hourlyRate').value);
+      const team = parseInt(document.getElementById('teamSize').value);
+      const hrs = parseInt(document.getElementById('hoursWeek').value);
+      const auto = parseInt(document.getElementById('autoPercent').value);
+      const multiplier = getMultiplier();
+
+      document.getElementById('hourlyRateVal').textContent = '€' + rate;
+      document.getElementById('teamSizeVal').textContent = team + (team === 1 ? ' person' : ' people');
+      document.getElementById('hoursWeekVal').textContent = hrs + ' hrs';
+      document.getElementById('autoPercentVal').textContent = auto + '%';
+
+      const weeksPerYear = 48;
+      const totalHoursYear = hrs * team * weeksPerYear;
+      const totalCostYear = totalHoursYear * rate;
+      const savedHours = totalHoursYear * (auto / 100);
+      const savedCost = savedHours * rate * multiplier;
+      const implCost = Math.min(savedCost * 0.15, 15000); // rough estimate
+      const roi = Math.round(((savedCost - implCost) / implCost) * 100);
+
+      const hoursMonth = Math.round(hrs * team * 4.3);
+      const costMonth = Math.round(hoursMonth * rate);
+      const saveMonth = Math.round(costMonth * (auto / 100) * multiplier);
+
+      document.getElementById('costPerYear').textContent = fmt(Math.round(totalCostYear));
+      document.getElementById('savingsPerYear').textContent = fmt(Math.round(savedCost));
+      document.getElementById('hoursFreed').textContent = Math.round(savedHours) + ' hrs';
+      document.getElementById('roiPercent').textContent = roi + '%';
+
+      document.getElementById('autoBar').style.width = auto + '%';
+      document.getElementById('manualBar').style.width = (100 - auto) + '%';
+      document.getElementById('breakdownLabel').textContent = auto + '% automated';
+
+      document.getElementById('hoursMonth').textContent = hoursMonth + ' hrs';
+      document.getElementById('costMonth').textContent = fmt(costMonth);
+      document.getElementById('saveMonth').textContent = '+' + fmt(saveMonth) + '/mo';
+
+      const paybackMonths = saveMonth > 0 ? Math.ceil(implCost / saveMonth) : 99;
+      document.getElementById('payback').textContent = paybackMonths <= 1 ? '< 1 month' : paybackMonths + ' months';
+
+      // Store for copy
+      window._lastResult = {rate, team, hrs, auto, savedCost: Math.round(savedCost), savedHours: Math.round(savedHours), roi};
+    }
+
+    function copyResult() {
+      const r = window._lastResult;
+      const text = `🤖 My AI Automation ROI Analysis:\n• Team of ${r.team} @ €${r.rate}/hr\n• ${r.hrs} hrs/week on manual tasks\n• ${r.auto}% can be automated\n\n✅ Annual savings: €${r.savedCost.toLocaleString()}\n⏱️ Hours freed: ${r.savedHours} hrs/year\n📈 ROI: ${r.roi}%\n\nCalculated with: AI ROI Calculator by Atlas AI`;
+      navigator.clipboard.writeText(text).then(() => {
+        document.getElementById('copyBtn').textContent = '✅ Copied!';
+        setTimeout(() => document.getElementById('copyBtn').textContent = '📋 Copy your results to share', 2000);
+      });
+    }
+
+    // Init
+    update();
+  </script>
+</body>
+</html>
